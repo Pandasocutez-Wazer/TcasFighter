@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="glass"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ตารางอ่านหนังสือ</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="glass"]{--bg1:#dbeafe;--bg2:#ede9fe;--card:rgba(255,255,255,.55);--bd:rgba(255,255,255,.8);--tx:#1e293b;--mu:#64748b;--ac:#6366f1;--ac2:#ec4899;--blob1:#93c5fd;--blob2:#c4b5fd;--sh:0 8px 30px rgba(99,102,241,.15)}
+[data-theme="night"]{--bg1:#0f0a24;--bg2:#06201e;--card:rgba(255,255,255,.07);--bd:rgba(255,255,255,.15);--tx:#ede9fe;--mu:#a5b4c8;--ac:#34d399;--ac2:#22d3ee;--blob1:#7c3aed;--blob2:#10b981;--sh:0 8px 30px rgba(0,0,0,.4)}
+[data-theme="cream"]{--bg1:#fbf1e1;--bg2:#f1dcc0;--card:rgba(255,250,240,.7);--bd:rgba(160,110,60,.25);--tx:#4a3420;--mu:#8a6d52;--ac:#c2773a;--ac2:#e11d48;--blob1:#f4c98f;--blob2:#e8a87c;--sh:0 8px 24px rgba(160,110,60,.18)}
+[data-theme="petal"]{--bg1:#ffe4ef;--bg2:#e0f2ff;--card:rgba(255,255,255,.6);--bd:rgba(255,255,255,.9);--tx:#4b2a43;--mu:#8b6a85;--ac:#ec4899;--ac2:#8b5cf6;--blob1:#fbcfe8;--blob2:#bae6fd;--sh:0 8px 28px rgba(236,72,153,.15)}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Prompt','Noto Sans Thai',system-ui,sans-serif;color:var(--tx);background:linear-gradient(135deg,var(--bg1),var(--bg2)) fixed;min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 12px 100px;overflow-x:hidden;transition:background .6s,color .4s}
+button,input,select{font:inherit;color:inherit}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:0;animation:float 14s ease-in-out infinite;pointer-events:none;transition:background .8s}
+.b1{width:340px;height:340px;background:var(--blob1);top:-80px;left:-80px}.b2{width:400px;height:400px;background:var(--blob2);bottom:-120px;right:-100px;animation-delay:-6s}
+.b3{width:260px;height:260px;background:var(--ac);top:40%;left:45%;opacity:.25;animation-duration:19s}
+@keyframes float{50%{transform:translate(40px,30px) scale(1.12)}}
+main{position:relative;z-index:1;max-width:560px;margin:auto}
+h2{font-size:1.4rem;font-weight:500;margin:6px 0 14px;text-align:center;animation:titleIn 1s cubic-bezier(.22,1,.36,1) both}
+h2 span,.grad{font-weight:600;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s ease-in-out infinite}
+@keyframes titleIn{from{opacity:0;transform:translateY(-24px);letter-spacing:.12em}}
+@keyframes flow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(14px)}}
+@keyframes sweep{to{transform:translateX(120%)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}100%{box-shadow:0 0 0 12px rgba(34,197,94,0)}}
+@keyframes tick{0%{transform:translateY(-40%) scale(1.25);opacity:.2}100%{transform:none;opacity:1}}
+@keyframes glow{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 25%,transparent),0 0 24px 4px color-mix(in srgb,var(--ac) 45%,transparent)}}
+.card,.glass{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:14px;margin-bottom:12px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--sh);animation:pop .6s cubic-bezier(.2,.9,.3,1.3) backwards;transition:background .6s,transform .3s}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}.card:nth-child(4){animation-delay:.24s}.card:nth-child(5){animation-delay:.32s}
+.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none;animation:sweep 6s 1.2s infinite}
+button,input,select{outline:0}
+input,select{background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:7px 14px}
+input[type=color]{padding:0;border-radius:50%;width:36px;height:36px;border:2px solid var(--bd)}
+button{border:0;border-radius:99px;padding:9px 18px;background:var(--ac);color:#fff;cursor:pointer;transition:transform .25s,box-shadow .25s}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 16px color-mix(in srgb,var(--ac) 40%,transparent)}
+button.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+select option{color:#1e293b}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.sp{flex:1}.mu{color:var(--mu);font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.day{padding:8px 0;border-radius:14px;cursor:pointer;border:1px solid transparent;transition:transform .2s,background .2s}.day:hover{background:rgba(255,255,255,.25);transform:translateY(-2px)}
+.day.t{border-color:var(--ac);animation:glow 2.4s infinite}.day.s{background:var(--ac);color:#fff;animation:pop .4s}
+.dot{font-size:.6rem;color:var(--ac2);height:10px}.day.s .dot{color:#fff}
+.clock{font-size:clamp(1.8rem,8vw,2.6rem);font-weight:600;text-align:center;color:var(--ac);font-variant-numeric:tabular-nums;animation:titleIn .8s both}
+.clock .s{display:inline-block;animation:tick .5s cubic-bezier(.22,1,.36,1)}
+.big{font-size:clamp(2.6rem,13vw,3.8rem);font-weight:600;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0}
+.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;margin-right:8px;animation:pulse 1.6s infinite}
+.chip{display:inline-block;padding:6px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card);margin:4px;cursor:pointer;font-size:.9rem;transition:.25s}.chip:hover{transform:translateY(-2px)}
+.chip.on{color:#fff;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+.bar{display:flex;height:22px;border-radius:99px;overflow:hidden;background:var(--bd)}.bar div{transition:width 1s cubic-bezier(.22,1,.36,1)}
+.dotc{width:12px;height:12px;border-radius:50%;display:inline-block}
+.lr{border-left:6px solid var(--c);padding:10px 14px;display:flex;align-items:center;gap:10px;transition:transform .25s}.lr:hover{transform:translateX(4px)}
+.tg{display:inline-flex;align-items:center;gap:10px;cursor:pointer;position:relative}.tg input{position:absolute;opacity:0;width:0;height:0}
+.tg i{width:44px;height:27px;border-radius:99px;background:rgba(120,120,128,.4);position:relative;flex:none;transition:background .25s}
+.tg i::after{content:"";position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+.tg input:checked+i{background:#30d158}.tg input:checked+i::after{transform:translateX(17px)}.tg input:focus-visible+i{outline:2px solid var(--ac);outline-offset:2px}
+.bnav{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:60;display:flex;max-width:540px;margin:auto;padding:6px;border-radius:26px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--sh)}
+.bnav button{flex:1;background:transparent;color:var(--mu);border-radius:20px;padding:6px 0;font-size:.68rem;display:grid;gap:1px;justify-items:center;box-shadow:none}.bnav b{font-size:1.2rem;font-weight:400}
+.bnav button.on{background:var(--ac);color:#fff;animation:pop .4s cubic-bezier(.2,.9,.3,1.3)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><main id="app"></main>
+<nav id="nav" class="bnav"></nav>
+<script>
+const THEMES={glass:'กลาส',night:'ราตรี',cream:'ครีม',petal:'กลีบดอก'};
+const $=s=>document.querySelector(s);
+const K='studyplanner_v1';
+const COLORS=['#4f46e5','#e11d48','#059669','#d97706','#0891b2','#9333ea','#db2777','#65a30d'];
+let S={subjects:[],plan:{},daily:{},sessions:[],timer:{run:false,start:0,sid:null},cfg:{url:'',theme:'glass'},queue:[],sid:Math.random().toString(36).slice(2,10)};
+try{const x=JSON.parse(localStorage.getItem(K));if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const fmt=s=>{s=Math.floor(s);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)};
+const hm=s=>Math.floor(s/3600)+' ชม. '+Math.floor(s%3600/60)+' นาที';
+const subj=id=>S.subjects.find(x=>x.id===id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab='cal',selDate=today(),cm=new Date();cm.setDate(1);
+
+// ---- logging to Google Sheets ----
+function log(action,detail){
+  S.queue.push({sheet:'Log',row:[new Date().toISOString(),S.sid,tab,action,typeof detail==='string'?detail:JSON.stringify(detail||''),navigator.userAgent,innerWidth+'x'+innerHeight]});
+  save();flush();
+}
+function stat(type,sid,sec,date){
+  const s=subj(sid);
+  S.queue.push({sheet:'Stats',row:[new Date().toISOString(),S.sid,type,date||today(),s?s.name:'',Math.round(sec)]});save();flush();
+}
+let flushing=false;
+async function flush(){
+  if(!S.cfg.url||flushing||!S.queue.length)return;flushing=true;
+  const batch=S.queue.slice(0,50);
+  try{
+    await fetch(S.cfg.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(batch)});
+    S.queue.splice(0,batch.length);save();
+  }catch(e){}
+  flushing=false;if(S.queue.length&&S.cfg.url)setTimeout(flush,3000);
+}
+setInterval(flush,15000);addEventListener('online',flush);
+
+// ---- time helpers ----
+function segNow(){return S.timer.run?(Date.now()-S.timer.start)/1000:0}
+function timerSec(sid,date){
+  let t=S.sessions.filter(x=>x.sid===sid&&x.date===date).reduce((a,b)=>a+b.sec,0);
+  if(S.timer.run&&S.timer.sid===sid&&date===today())t+=segNow();return t;
+}
+function actual(sid,date){
+  const d=(S.daily[date]||{}).items||{};
+  if(d[sid]&&d[sid].man!=null)return d[sid].man*60;
+  return timerSec(sid,date);
+}
+function endSeg(){
+  if(!S.timer.run)return;
+  const sec=segNow();S.sessions.push({sid:S.timer.sid,date:today(),sec,ts:Date.now()});
+  stat('session',S.timer.sid,sec);S.timer.run=false;save();
+}
+function startT(){
+  if(!S.timer.sid){alert('กรุณาเลือกวิชาก่อน');return}
+  S.timer.run=true;S.timer.start=Date.now();save();log('timer_start',subj(S.timer.sid).name);render();
+}
+function pauseT(){const n=subj(S.timer.sid);endSeg();log('timer_pause',n&&n.name);render()}
+function pickSubj(id){
+  const was=S.timer.run;if(was)endSeg();S.timer.sid=id;
+  if(was){S.timer.run=true;S.timer.start=Date.now()}
+  save();log('select_subject_timer',subj(id).name);render();
+}
+
+// ---- views ----
+function nav(){
+  const t=[['cal','📅','ปฏิทิน'],['day','✅','วันนี้'],['timer','⏱️','จับเวลา'],['set','⚙️','วิชา'],['sum','📊','สรุป']];
+  $('#nav').innerHTML=t.map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><b>${i}</b>${l}</button>`).join('');
+}
+function go(k){tab=k;log('change_tab',k);render()}
+function render(){nav();$('#app').innerHTML=({cal:vCal,day:vDay,timer:vTimer,set:vSet,sum:vSum})[tab]();if(tab==='timer')tick()}
+
+function vCal(){
+  const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  let g=['อา','จ','อ','พ','พฤ','ศ','ส'].map(d=>`<div class="mu">${d}</div>`).join('');
+  for(let i=0;i<first;i++)g+='<div></div>';
+  for(let d=1;d<=n;d++){const k=y+'-'+pad(m+1)+'-'+pad(d);
+    g+=`<div class="day ${k===today()?'t':''} ${k===selDate?'s':''}" onclick="selDate='${k}';log('select_date',selDate);render()">${d}<div class="dot">${(S.plan[k]||[]).length?'●':''}</div></div>`}
+  const items=S.plan[selDate]||[];
+  return `<h2>ปฏิทิน<span>การอ่าน</span></h2><div class="card"><div class="row"><button class="g" onclick="cm.setMonth(cm.getMonth()-1);render()">‹</button><b class="sp" style="text-align:center">${cm.toLocaleDateString('th-TH',{month:'long',year:'numeric'})}</b><button class="g" onclick="cm.setMonth(cm.getMonth()+1);render()">›</button></div><div class="grid">${g}</div></div>
+  <div class="card"><b>แผนวันที่ ${selDate}</b>${S.subjects.length?'':'<p class="mu">ไปเพิ่มวิชาในหน้าตั้งค่าก่อนนะ</p>'}
+  ${items.map((it,i)=>`<div class="row"><select onchange="upPlan(${i},'sid',this.value)">${S.subjects.map(s=>`<option value="${s.id}" ${s.id===it.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select><input type="number" min="0" step="0.5" value="${it.hours}" style="width:70px" onchange="upPlan(${i},'hours',this.value)"> ชม.<span class="sp"></span><button class="g" onclick="delPlan(${i})">ลบ</button></div>`).join('')}
+  ${S.subjects.length?'<button onclick="addPlan()">+ เพิ่มวิชา</button>':''}</div>`;
+}
+function addPlan(){(S.plan[selDate]=S.plan[selDate]||[]).push({sid:S.subjects[0].id,hours:1});save();log('plan_add',selDate);render()}
+function upPlan(i,k,v){S.plan[selDate][i][k]=k==='hours'?+v:v;save();log('plan_edit',{date:selDate,i,k,v});render()}
+function delPlan(i){S.plan[selDate].splice(i,1);save();log('plan_delete',selDate);render()}
+
+function dd(){return S.daily[today()]=S.daily[today()]||{target:'',items:{},}}
+function vDay(){
+  const d=S.daily[today()]||{target:'',items:{}},items=S.plan[today()]||[];
+  return `<h2>แผน<span>วันนี้</span> <small class="mu">${today()}</small></h2><div class="card row"><span>ตั้งเป้าเริ่มอ่านเวลา</span><input type="time" value="${d.target||''}" onchange="dd().target=this.value;save();log('set_target_time',this.value)"></div>
+  ${items.length?'':'<p class="mu">วันนี้ยังไม่มีแผน ไปเพิ่มในปฏิทินได้เลย</p>'}
+  ${items.map(it=>{const s=subj(it.sid);if(!s)return'';const e=d.items[it.sid]||{};const a=Math.round(actual(it.sid,today())/60);
+  return `<div class="card"><b><span class="dotc" style="background:${s.color}"></span> ${esc(s.name)}</b> <span class="mu">แผน ${it.hours} ชม.</span>
+  <div class="row"><label class="tg"><input type="checkbox" ${e.done?'checked':''} onchange="chk('${it.sid}','done',this.checked)"><i></i>อ่านสำเร็จตามแผน</label></div>
+  <div class="row"><label class="tg"><input type="checkbox" ${e.goal?'checked':''} onchange="chk('${it.sid}','goal',this.checked)"><i></i>อ่านถึงเวลาเป้าหมาย</label></div>
+  <div class="row">ใช้เวลาจริง <input type="number" min="0" style="width:60px" value="${Math.floor(a/60)}" onchange="man('${it.sid}',this.value,${a%60})"> ชม. <input type="number" min="0" max="59" style="width:60px" value="${a%60}" onchange="man('${it.sid}',${Math.floor(a/60)},this.value)"> นาที</div></div>`}).join('')}
+  <p class="mu">ค่าเวลาจริงจะดึงจากตัวจับเวลาอัตโนมัติ และแก้เองได้</p>`;
+}
+function chk(sid,k,v){const e=dd().items[sid]=dd().items[sid]||{};e[k]=v;save();log('check_'+k,{subject:subj(sid).name,v});stat('check_'+k,sid,v?1:0)}
+function man(sid,h,m){const e=dd().items[sid]=dd().items[sid]||{};e.man=(+h)*60+(+m);save();log('manual_time',{subject:subj(sid).name,min:e.man});stat('manual_minutes',sid,e.man*60);render()}
+
+function vTimer(){
+  const items=(S.plan[today()]||[]).filter(i=>subj(i.sid));
+  const d=(S.daily[today()]||{items:{}}).items;
+  const nxt=items.find(i=>!(d[i.sid]||{}).done);
+  return `<div class="clock" id="live"></div>
+  <p style="text-align:center" class="mu">${nxt?'ตอนนี้ต้องอ่าน: <b style="color:var(--ac)">'+esc(subj(nxt.sid).name)+'</b>':items.length?'วันนี้อ่านครบตามแผนแล้ว 🎉':'วันนี้ยังไม่มีแผน'}</p>
+  <div class="card shine"><div style="text-align:center">${S.subjects.map(s=>`<span class="chip ${S.timer.sid===s.id?'on':''}" style="${S.timer.sid===s.id?'background:'+s.color+';border-color:'+s.color:''}" onclick="pickSubj('${s.id}')">${esc(s.name)}</span>`).join('')||'<span class="mu">เพิ่มวิชาในหน้าตั้งค่าก่อน</span>'}</div>
+  <div class="big grad" id="tm"></div><div class="mu" style="text-align:center">${S.timer.run?'<span class="live"></span>กำลังจับเวลา · ':''}เวลาอ่านวันนี้ของวิชาที่เลือก (นับต่อเนื่อง ไม่มีรีเซ็ต)</div>
+  <div class="row" style="justify-content:center;margin-top:12px">${S.timer.run?'<button onclick="pauseT()">⏸ พัก</button>':'<button onclick="startT()">▶ เริ่ม</button>'}</div></div>`;
+}
+function tick(){
+  const a=$('#live'),b=$('#tm');if(!a){return}
+  const t=new Date().toLocaleTimeString('th-TH',{hour12:false});if(a.dataset.t!==t){a.dataset.t=t;a.innerHTML=t.slice(0,-2)+'<span class="s">'+t.slice(-2)+'</span>'}
+  b.textContent=fmt(S.timer.sid?timerSec(S.timer.sid,today()):0);
+}
+setInterval(()=>{if(tab==='timer')tick()},250);
+
+function vSet(){
+  return `<h2>ตั้งค่า<span>วิชา</span></h2><div class="card">
+  ${S.subjects.map(s=>`<div class="row"><input type="color" value="${s.color}" style="width:40px;padding:0" onchange="editS('${s.id}','color',this.value)"><input class="sp" value="${esc(s.name)}" onchange="editS('${s.id}','name',this.value)"><button class="g" onclick="delS('${s.id}')">ลบ</button></div>`).join('')}
+  <div class="row"><input id="ns" class="sp" placeholder="ชื่อวิชาใหม่"><button onclick="addS()">เพิ่ม</button></div></div>
+  <div class="card"><b>ธีม</b><div style="margin-top:6px">${Object.entries(THEMES).map(([k,v])=>`<span class="chip ${S.cfg.theme===k?'on':''}" style="${S.cfg.theme===k?'background:var(--ac);border-color:var(--ac)':''}" onclick="setTheme('${k}')">${v}</span>`).join('')}</div></div>
+  <div class="card"><b>Google Sheets</b><p class="mu">วาง Web App URL จาก Apps Script เพื่อบันทึกข้อมูลอัตโนมัติ (ค้างในคิว ${S.queue.length} รายการ)</p>
+  <input style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/AKfycbyRmT_EzQATstrjLNNEjaAawfO0lnRcfb7tfzv8UGPeKGbakPTS6mm0QUVQd0Y1oEGm/exec" value="${esc(S.cfg.url)}" onchange="S.cfg.url=this.value.trim();save();log('set_sheet_url','updated');flush()"></div>`;
+}
+function addS(){const n=$('#ns').value.trim();if(!n)return;S.subjects.push({id:'s'+Date.now(),name:n,color:COLORS[S.subjects.length%COLORS.length]});save();log('subject_add',n);render()}
+function editS(id,k,v){subj(id)[k]=v;save();log('subject_edit',{id,k,v});render()}
+function delS(id){if(!confirm('ลบวิชานี้? แผนที่ใช้วิชานี้จะถูกเอาออก'))return;
+  S.subjects=S.subjects.filter(s=>s.id!==id);for(const k in S.plan)S.plan[k]=S.plan[k].filter(i=>i.sid!==id);
+  if(S.timer.sid===id){endSeg();S.timer.sid=null}save();log('subject_delete',id);render()}
+
+function totals(){
+  const dates=new Set(S.sessions.map(x=>x.date));for(const k in S.daily)dates.add(k);if(S.timer.run)dates.add(today());
+  const t={};S.subjects.forEach(s=>{t[s.id]=0;dates.forEach(d=>t[s.id]+=actual(s.id,d))});return t;
+}
+function vSum(){
+  const t=totals(),all=Object.values(t).reduce((a,b)=>a+b,0);
+  return `<h2>สรุป<span>เวลาอ่าน</span></h2><div class="card shine" style="text-align:center"><div class="mu">เวลาอ่านรวมทุกวิชา</div><div class="grad" style="font-size:2rem;font-weight:700">${hm(all)}</div>
+  <div class="bar" style="margin-top:10px">${S.subjects.map(s=>`<div style="width:${all?t[s.id]/all*100:0}%;background:${s.color}"></div>`).join('')}</div></div>
+  <div class="card">${S.subjects.map(s=>`<div class="row lr" style="--c:${s.color}"><span class="sp">${esc(s.name)}</span><b>${hm(t[s.id])}</b><span class="mu">${all?Math.round(t[s.id]/all*100):0}%</span></div>`).join('')||'<span class="mu">ยังไม่มีวิชา</span>'}</div>`;
+}
+document.addEventListener('visibilitychange',()=>{log(document.hidden?'page_hidden':'page_visible');if(!document.hidden&&tab==='timer')render()});
+addEventListener('pagehide',()=>flush());
+document.documentElement.dataset.theme=S.cfg.theme||'glass';
+function setTheme(t){S.cfg.theme=t;document.documentElement.dataset.theme=t;save();log('change_theme',t);render()}
+log('open_app');render();
+</script></body></html>
