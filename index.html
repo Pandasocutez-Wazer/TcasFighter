@@ -16,7 +16,8 @@ button,input,select{font:inherit;color:inherit}
 .b3{width:260px;height:260px;background:var(--ac);top:40%;left:45%;opacity:.25;animation-duration:19s}
 @keyframes float{50%{transform:translate(40px,30px) scale(1.12)}}
 main{position:relative;z-index:1;max-width:560px;margin:auto}
-h2{font-size:1.4rem;font-weight:500;margin:6px 0 14px;text-align:center;animation:titleIn 1s cubic-bezier(.22,1,.36,1) both}
+h2{font-size:1.4rem;font-weight:500;margin:6px 0 14px;text-align:center}
+.anim h2{animation:titleIn .6s cubic-bezier(.22,1,.36,1) both}.anim .card{animation:fade .35s ease backwards}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
 h2 span,.grad{font-weight:600;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s ease-in-out infinite}
 @keyframes titleIn{from{opacity:0;transform:translateY(-24px);letter-spacing:.12em}}
 @keyframes flow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
@@ -25,38 +26,37 @@ h2 span,.grad{font-weight:600;background:linear-gradient(90deg,var(--ac),var(--a
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}100%{box-shadow:0 0 0 12px rgba(34,197,94,0)}}
 @keyframes tick{0%{transform:translateY(-40%) scale(1.25);opacity:.2}100%{transform:none;opacity:1}}
 @keyframes glow{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 25%,transparent),0 0 24px 4px color-mix(in srgb,var(--ac) 45%,transparent)}}
-.card,.glass{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:14px;margin-bottom:12px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--sh);animation:pop .6s cubic-bezier(.2,.9,.3,1.3) backwards;transition:background .6s,transform .3s}
-.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}.card:nth-child(4){animation-delay:.24s}.card:nth-child(5){animation-delay:.32s}
+.card,.glass{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:14px;margin-bottom:12px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--sh);transition:background .6s}
 .shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none;animation:sweep 6s 1.2s infinite}
 button,input,select{outline:0}
 input,select{background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:7px 14px}
 input[type=color]{padding:0;border-radius:50%;width:36px;height:36px;border:2px solid var(--bd)}
 button{border:0;border-radius:99px;padding:9px 18px;background:var(--ac);color:#fff;cursor:pointer;transition:transform .25s,box-shadow .25s}
-button:hover{transform:translateY(-2px);box-shadow:0 6px 16px color-mix(in srgb,var(--ac) 40%,transparent)}
+button:hover{filter:brightness(1.08)}
 button.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 select option{color:#1e293b}
 .row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.sp{flex:1}.mu{color:var(--mu);font-size:.85rem}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.day{padding:8px 0;border-radius:14px;cursor:pointer;border:1px solid transparent;transition:transform .2s,background .2s}.day:hover{background:rgba(255,255,255,.25);transform:translateY(-2px)}
-.day.t{border-color:var(--ac);animation:glow 2.4s infinite}.day.s{background:var(--ac);color:#fff;animation:pop .4s}
+.day{padding:8px 0;border-radius:14px;cursor:pointer;border:1px solid transparent;transition:transform .2s,background .2s}.day:hover{background:rgba(255,255,255,.25)}
+.day.t{border-color:var(--ac);animation:glow 2.4s infinite}.day.s{background:var(--ac);color:#fff}
 .dot{font-size:.6rem;color:var(--ac2);height:10px}.day.s .dot{color:#fff}
-.clock{font-size:clamp(1.8rem,8vw,2.6rem);font-weight:600;text-align:center;color:var(--ac);font-variant-numeric:tabular-nums;animation:titleIn .8s both}
-.clock .s{display:inline-block;animation:tick .5s cubic-bezier(.22,1,.36,1)}
+.clock{font-size:clamp(1.8rem,8vw,2.6rem);font-weight:600;text-align:center;color:var(--ac);font-variant-numeric:tabular-nums}
+
 .big{font-size:clamp(2.6rem,13vw,3.8rem);font-weight:600;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0}
-.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;margin-right:8px;animation:pulse 1.6s infinite}
-.chip{display:inline-block;padding:6px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card);margin:4px;cursor:pointer;font-size:.9rem;transition:.25s}.chip:hover{transform:translateY(-2px)}
-.chip.on{color:#fff;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;margin-right:8px;}
+.chip{display:inline-block;padding:6px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card);margin:4px;cursor:pointer;font-size:.9rem;transition:.25s}.chip:hover{filter:brightness(1.05)}
+.chip.on{color:#fff}
 .bar{display:flex;height:22px;border-radius:99px;overflow:hidden;background:var(--bd)}.bar div{transition:width 1s cubic-bezier(.22,1,.36,1)}
 .dotc{width:12px;height:12px;border-radius:50%;display:inline-block}
-.lr{border-left:6px solid var(--c);padding:10px 14px;display:flex;align-items:center;gap:10px;transition:transform .25s}.lr:hover{transform:translateX(4px)}
+.lr{border-left:6px solid var(--c);padding:10px 14px;display:flex;align-items:center;gap:10px}
 .tg{display:inline-flex;align-items:center;gap:10px;cursor:pointer;position:relative}.tg input{position:absolute;opacity:0;width:0;height:0}
 .tg i{width:44px;height:27px;border-radius:99px;background:rgba(120,120,128,.4);position:relative;flex:none;transition:background .25s}
 .tg i::after{content:"";position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
 .tg input:checked+i{background:#30d158}.tg input:checked+i::after{transform:translateX(17px)}.tg input:focus-visible+i{outline:2px solid var(--ac);outline-offset:2px}
 .bnav{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:60;display:flex;max-width:540px;margin:auto;padding:6px;border-radius:26px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--sh)}
 .bnav button{flex:1;background:transparent;color:var(--mu);border-radius:20px;padding:6px 0;font-size:.68rem;display:grid;gap:1px;justify-items:center;box-shadow:none}.bnav b{font-size:1.2rem;font-weight:400}
-.bnav button.on{background:var(--ac);color:#fff;animation:pop .4s cubic-bezier(.2,.9,.3,1.3)}
+.bnav button.on{background:var(--ac);color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><main id="app"></main>
 <nav id="nav" class="bnav"></nav>
@@ -131,19 +131,39 @@ function nav(){
   $('#nav').innerHTML=t.map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><b>${i}</b>${l}</button>`).join('');
 }
 function go(k){tab=k;log('change_tab',k);render()}
-function render(){nav();$('#app').innerHTML=({cal:vCal,day:vDay,timer:vTimer,set:vSet,sum:vSum})[tab]();if(tab==='timer')tick()}
+let lastTab=null;
+function render(){nav();$('#app').className=tab!==lastTab?'anim':'';lastTab=tab;$('#app').innerHTML=({cal:vCal,day:vDay,timer:vTimer,set:vSet,sum:vSum})[tab]();if(tab==='timer')tick()}
 
 function vCal(){
   const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
   let g=['อา','จ','อ','พ','พฤ','ศ','ส'].map(d=>`<div class="mu">${d}</div>`).join('');
   for(let i=0;i<first;i++)g+='<div></div>';
   for(let d=1;d<=n;d++){const k=y+'-'+pad(m+1)+'-'+pad(d);
-    g+=`<div class="day ${k===today()?'t':''} ${k===selDate?'s':''}" onclick="selDate='${k}';log('select_date',selDate);render()">${d}<div class="dot">${(S.plan[k]||[]).length?'●':''}</div></div>`}
+    g+=`<div class="day ${k===today()?'t':''} ${k===selDate?'s':''}" onclick="selDate='${k}';rep=null;log('select_date',selDate);render()">${d}<div class="dot">${(S.plan[k]||[]).length?'●':''}</div></div>`}
   const items=S.plan[selDate]||[];
   return `<h2>ปฏิทิน<span>การอ่าน</span></h2><div class="card"><div class="row"><button class="g" onclick="cm.setMonth(cm.getMonth()-1);render()">‹</button><b class="sp" style="text-align:center">${cm.toLocaleDateString('th-TH',{month:'long',year:'numeric'})}</b><button class="g" onclick="cm.setMonth(cm.getMonth()+1);render()">›</button></div><div class="grid">${g}</div></div>
   <div class="card"><b>แผนวันที่ ${selDate}</b>${S.subjects.length?'':'<p class="mu">ไปเพิ่มวิชาในหน้าตั้งค่าก่อนนะ</p>'}
-  ${items.map((it,i)=>`<div class="row"><select onchange="upPlan(${i},'sid',this.value)">${S.subjects.map(s=>`<option value="${s.id}" ${s.id===it.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select><input type="number" min="0" step="0.5" value="${it.hours}" style="width:70px" onchange="upPlan(${i},'hours',this.value)"> ชม.<span class="sp"></span><button class="g" onclick="delPlan(${i})">ลบ</button></div>`).join('')}
+  ${items.map((it,i)=>`<div class="row"><select onchange="upPlan(${i},'sid',this.value)">${S.subjects.map(s=>`<option value="${s.id}" ${s.id===it.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select><input type="number" min="0" step="0.5" value="${it.hours}" style="width:70px" onchange="upPlan(${i},'hours',this.value)"> ชม.<span class="sp"></span><button class="g" onclick="openRep(${i})">🔁 ทำซ้ำ</button><button class="g" onclick="delPlan(${i})">ลบ</button></div>${rep&&rep.i===i?repPanel():''}`).join('')}
   ${S.subjects.length?'<button onclick="addPlan()">+ เพิ่มวิชา</button>':''}</div>`;
+}
+let rep=null;
+const WD=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const pd=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+function openRep(i){const d=pd(selDate);rep={i,days:[d.getDay()],until:ds(new Date(d.getFullYear(),d.getMonth(),d.getDate()+27))};render()}
+function repDay(w){const a=rep.days,j=a.indexOf(w);j<0?a.push(w):a.splice(j,1);render()}
+function repPanel(){
+  return `<div class="card" style="background:rgba(255,255,255,.15);box-shadow:none"><div class="mu">ทำซ้ำในวันเหล่านี้ของทุกสัปดาห์</div><div>${WD.map((n,w)=>`<span class="chip ${rep.days.includes(w)?'on':''}" style="${rep.days.includes(w)?'background:var(--ac);border-color:var(--ac)':''}" onclick="repDay(${w})">${n}</span>`).join('')}</div>
+  <div class="row"><span>จนถึงวันที่</span><input type="date" value="${rep.until}" min="${selDate}" onchange="rep.until=this.value"></div>
+  <div class="row"><button onclick="applyRep()">ทำซ้ำ</button><button class="g" onclick="rep=null;render()">ยกเลิก</button></div></div>`;
+}
+function applyRep(){
+  const it=S.plan[selDate][rep.i],end=pd(rep.until),s=pd(selDate);let n=0;
+  if(!rep.days.length||isNaN(end)){alert('เลือกวันและวันที่สิ้นสุดก่อน');return}
+  for(let d=new Date(s.getFullYear(),s.getMonth(),s.getDate()+1);d<=end;d.setDate(d.getDate()+1)){
+    if(!rep.days.includes(d.getDay()))continue;const k=ds(d),arr=S.plan[k]=S.plan[k]||[];
+    const ex=arr.find(x=>x.sid===it.sid);if(ex)ex.hours=it.hours;else arr.push({sid:it.sid,hours:it.hours});n++;
+  }
+  save();log('plan_repeat',{subject:(subj(it.sid)||{}).name,days:rep.days,until:rep.until,count:n});rep=null;render();
 }
 function addPlan(){(S.plan[selDate]=S.plan[selDate]||[]).push({sid:S.subjects[0].id,hours:1});save();log('plan_add',selDate);render()}
 function upPlan(i,k,v){S.plan[selDate][i][k]=k==='hours'?+v:v;save();log('plan_edit',{date:selDate,i,k,v});render()}
@@ -176,7 +196,7 @@ function vTimer(){
 }
 function tick(){
   const a=$('#live'),b=$('#tm');if(!a){return}
-  const t=new Date().toLocaleTimeString('th-TH',{hour12:false});if(a.dataset.t!==t){a.dataset.t=t;a.innerHTML=t.slice(0,-2)+'<span class="s">'+t.slice(-2)+'</span>'}
+  const t=new Date().toLocaleTimeString('th-TH',{hour12:false});if(a.dataset.t!==t){a.dataset.t=t;a.textContent=t}
   b.textContent=fmt(S.timer.sid?timerSec(S.timer.sid,today()):0);
 }
 setInterval(()=>{if(tab==='timer')tick()},250);
