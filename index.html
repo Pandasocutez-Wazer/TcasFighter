@@ -65,9 +65,31 @@ const THEMES={glass:'กลาส',night:'ราตรี',cream:'ครีม',
 const $=s=>document.querySelector(s);
 const K='studyplanner_v1';
 const COLORS=['#4f46e5','#e11d48','#059669','#d97706','#0891b2','#9333ea','#db2777','#65a30d'];
-let S={subjects:[],plan:{},daily:{},sessions:[],timer:{run:false,start:0,sid:null},cfg:{url:'',theme:'glass'},queue:[],sid:Math.random().toString(36).slice(2,10)};
+let S={subjects:[],plan:{},daily:{},sessions:[],timer:{run:false,start:0,sid:null},updated:0,cfg:{url:'',theme:'glass'},queue:[],sid:Math.random().toString(36).slice(2,10)};
 try{const x=JSON.parse(localStorage.getItem(K));if(x)S=Object.assign(S,x)}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const saveQ=persist;let pt=null;
+const save=()=>{S.updated=Date.now();persist();clearTimeout(pt);pt=setTimeout(pushState,1500)};
+const SYNCKEYS=['subjects','plan','daily','sessions','timer'];
+const stamp=()=>new Date().toLocaleTimeString('th-TH',{hour12:false});
+function snap(){const o={};SYNCKEYS.forEach(k=>o[k]=S[k]);return o}
+async function pushState(){
+  if(!S.cfg.url)return;
+  try{await fetch(S.cfg.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'state',updated:S.updated,state:snap()})});S.sync='ส่งข้อมูลขึ้น Google Sheets แล้ว '+stamp()}catch(e){S.sync='ส่งข้อมูลไม่สำเร็จ (ลองใหม่อัตโนมัติ)';setTimeout(pushState,10000)}
+  persist();
+}
+async function pullState(){
+  if(!S.cfg.url)return;
+  try{
+    const r=await fetch(S.cfg.url+(S.cfg.url.includes('?')?'&':'?')+'action=load');
+    const d=await r.json();
+    if(d&&d.updated>(S.updated||0)&&d.state){SYNCKEYS.forEach(k=>{if(d.state[k]!==undefined)S[k]=d.state[k]});S.updated=d.updated;S.sync='ดึงข้อมูลจาก Google Sheets แล้ว '+stamp();persist();render()}
+    else if(!(d&&d.updated)&&S.subjects.length){S.updated=Date.now();persist();pushState()}
+    else if((S.updated||0)>((d&&d.updated)||0))pushState();
+    else{S.sync='ข้อมูลตรงกับ Google Sheets แล้ว '+stamp();persist()}
+  }catch(e){S.sync='ดึงข้อมูลไม่สำเร็จ ตรวจ URL และการ Deploy';persist()}
+  if(tab==='set')render();
+}
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>ds(new Date());
@@ -80,11 +102,11 @@ let tab='cal',selDate=today(),cm=new Date();cm.setDate(1);
 // ---- logging to Google Sheets ----
 function log(action,detail){
   S.queue.push({sheet:'Log',row:[new Date().toISOString(),S.sid,tab,action,typeof detail==='string'?detail:JSON.stringify(detail||''),navigator.userAgent,innerWidth+'x'+innerHeight]});
-  save();flush();
+  saveQ();flush();
 }
 function stat(type,sid,sec,date){
   const s=subj(sid);
-  S.queue.push({sheet:'Stats',row:[new Date().toISOString(),S.sid,type,date||today(),s?s.name:'',Math.round(sec)]});save();flush();
+  S.queue.push({sheet:'Stats',row:[new Date().toISOString(),S.sid,type,date||today(),s?s.name:'',Math.round(sec)]});saveQ();flush();
 }
 let flushing=false;
 async function flush(){
@@ -92,7 +114,7 @@ async function flush(){
   const batch=S.queue.slice(0,50);
   try{
     await fetch(S.cfg.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(batch)});
-    S.queue.splice(0,batch.length);save();
+    S.queue.splice(0,batch.length);saveQ();
   }catch(e){}
   flushing=false;if(S.queue.length&&S.cfg.url)setTimeout(flush,3000);
 }
@@ -206,8 +228,8 @@ function vSet(){
   ${S.subjects.map(s=>`<div class="row"><input type="color" value="${s.color}" style="width:40px;padding:0" onchange="editS('${s.id}','color',this.value)"><input class="sp" value="${esc(s.name)}" onchange="editS('${s.id}','name',this.value)"><button class="g" onclick="delS('${s.id}')">ลบ</button></div>`).join('')}
   <div class="row"><input id="ns" class="sp" placeholder="ชื่อวิชาใหม่"><button onclick="addS()">เพิ่ม</button></div></div>
   <div class="card"><b>ธีม</b><div style="margin-top:6px">${Object.entries(THEMES).map(([k,v])=>`<span class="chip ${S.cfg.theme===k?'on':''}" style="${S.cfg.theme===k?'background:var(--ac);border-color:var(--ac)':''}" onclick="setTheme('${k}')">${v}</span>`).join('')}</div></div>
-  <div class="card"><b>Google Sheets</b><p class="mu">วาง Web App URL จาก Apps Script เพื่อบันทึกข้อมูลอัตโนมัติ (ค้างในคิว ${S.queue.length} รายการ)</p>
-  <input style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/AKfycbyRmT_EzQATstrjLNNEjaAawfO0lnRcfb7tfzv8UGPeKGbakPTS6mm0QUVQd0Y1oEGm/exec" value="${esc(S.cfg.url)}" onchange="S.cfg.url=this.value.trim();save();log('set_sheet_url','updated');flush()"></div>`;
+  <div class="card"><b>Google Sheets</b><p class="mu">วาง Web App URL เดียวกันในทุกอุปกรณ์ ข้อมูลวิชา แผน และเวลาจะซิงค์กันผ่าน Google Sheets (ค้างในคิว ${S.queue.length} รายการ)</p>
+  <input style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/AKfycbyM9XmuW-WpMGR_lcw2yu1kzUszkkB7qKPdNJF0AdwDbA9lvKExd9XP2lep4rLxKgsM/exec" value="${esc(S.cfg.url)}" onchange="S.cfg.url=this.value.trim();saveQ();log('set_sheet_url','updated');flush();pullState()"><div class="mu" style="margin-top:8px">${esc(S.sync||'ยังไม่ได้ซิงค์')}</div></div>`;
 }
 function addS(){const n=$('#ns').value.trim();if(!n)return;S.subjects.push({id:'s'+Date.now(),name:n,color:COLORS[S.subjects.length%COLORS.length]});save();log('subject_add',n);render()}
 function editS(id,k,v){subj(id)[k]=v;save();log('subject_edit',{id,k,v});render()}
@@ -225,9 +247,9 @@ function vSum(){
   <div class="bar" style="margin-top:10px">${S.subjects.map(s=>`<div style="width:${all?t[s.id]/all*100:0}%;background:${s.color}"></div>`).join('')}</div></div>
   <div class="card">${S.subjects.map(s=>`<div class="row lr" style="--c:${s.color}"><span class="sp">${esc(s.name)}</span><b>${hm(t[s.id])}</b><span class="mu">${all?Math.round(t[s.id]/all*100):0}%</span></div>`).join('')||'<span class="mu">ยังไม่มีวิชา</span>'}</div>`;
 }
-document.addEventListener('visibilitychange',()=>{log(document.hidden?'page_hidden':'page_visible');if(!document.hidden&&tab==='timer')render()});
+document.addEventListener('visibilitychange',()=>{log(document.hidden?'page_hidden':'page_visible');if(!document.hidden){pullState();if(tab==='timer')render()}});
 addEventListener('pagehide',()=>flush());
 document.documentElement.dataset.theme=S.cfg.theme||'glass';
-function setTheme(t){S.cfg.theme=t;document.documentElement.dataset.theme=t;save();log('change_theme',t);render()}
-log('open_app');render();
+function setTheme(t){S.cfg.theme=t;document.documentElement.dataset.theme=t;saveQ();log('change_theme',t);render()}
+log('open_app');render();pullState();
 </script></body></html>
