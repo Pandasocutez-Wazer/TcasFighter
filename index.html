@@ -230,8 +230,15 @@ function vSet(){
   ${S.subjects.map(s=>`<div class="row"><input type="color" value="${s.color}" style="width:40px;padding:0" onchange="editS('${s.id}','color',this.value)"><input class="sp" value="${esc(s.name)}" onchange="editS('${s.id}','name',this.value)"><button class="g" onclick="delS('${s.id}')">ลบ</button></div>`).join('')}
   <div class="row"><input id="ns" class="sp" placeholder="ชื่อวิชาใหม่"><button onclick="addS()">เพิ่ม</button></div></div>
   <div class="card"><b>ธีม</b><div style="margin-top:6px">${Object.entries(THEMES).map(([k,v])=>`<span class="chip ${S.cfg.theme===k?'on':''}" style="${S.cfg.theme===k?'background:var(--ac);border-color:var(--ac)':''}" onclick="setTheme('${k}')">${v}</span>`).join('')}</div></div>
+  <div class="card"><b>ล้างเวลาอ่าน</b><p class="mu">ใช้ตอนลองระบบเสร็จ เวลารวมจะกลับเป็น 0 ทุกอุปกรณ์ (วิชาและแผนยังอยู่)</p><button class="g" onclick="resetTimes()">รีเซ็ตเวลาทั้งหมด</button></div>
   <div class="card"><b>Google Sheets</b><p class="mu">วาง Web App URL เดียวกันในทุกอุปกรณ์ ข้อมูลวิชา แผน และเวลาจะซิงค์กันผ่าน Google Sheets (ค้างในคิว ${S.queue.length} รายการ)</p>
   <input style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/AKfycbyM9XmuW-WpMGR_lcw2yu1kzUszkkB7qKPdNJF0AdwDbA9lvKExd9XP2lep4rLxKgsM/exec" value="${esc(S.cfg.url)}" onchange="S.cfg.url=this.value.trim();saveQ();log('set_sheet_url','updated');flush();pullState()"><div class="mu" style="margin-top:8px">${esc(S.sync||'ยังไม่ได้ซิงค์')}</div></div>`;
+}
+function resetTimes(){
+  if(!confirm('ล้างเวลาอ่านทั้งหมด (จับเวลาและเวลาที่กรอกเอง) ของทุกวิชา? วิชากับแผนจะไม่หาย'))return;
+  S.sessions=[];S.timer={run:false,start:0,sid:S.timer.sid};
+  for(const d in S.daily)for(const s in S.daily[d].items||{})delete S.daily[d].items[s].man;
+  save();log('reset_times','all');render();
 }
 function addS(){const n=$('#ns').value.trim();if(!n)return;S.subjects.push({id:'s'+Date.now(),name:n,color:COLORS[S.subjects.length%COLORS.length]});save();log('subject_add',n);render()}
 function editS(id,k,v){subj(id)[k]=v;save();log('subject_edit',{id,k,v});render()}
