@@ -67,6 +67,8 @@ const K='studyplanner_v1';
 const COLORS=['#4f46e5','#e11d48','#059669','#d97706','#0891b2','#9333ea','#db2777','#65a30d'];
 let S={subjects:[],plan:{},daily:{},sessions:[],timer:{run:false,start:0,sid:null},updated:0,cfg:{url:'',theme:'glass'},queue:[],sid:Math.random().toString(36).slice(2,10)};
 try{const x=JSON.parse(localStorage.getItem(K));if(x)S=Object.assign(S,x)}catch(e){}
+const DEFAULT_URL='https://script.google.com/macros/s/AKfycbyM9XmuW-WpMGR_lcw2yu1kzUszkkB7qKPdNJF0AdwDbA9lvKExd9XP2lep4rLxKgsM/exec';
+if(!S.cfg)S.cfg={theme:'glass'};if(!S.cfg.url)S.cfg.url=DEFAULT_URL;
 const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const saveQ=persist;let pt=null;
 const save=()=>{S.updated=Date.now();persist();clearTimeout(pt);pt=setTimeout(pushState,1500)};
