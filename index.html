@@ -167,7 +167,7 @@ function vCal(){
   const items=S.plan[selDate]||[];
   return `<h2>ปฏิทิน<span>การอ่าน</span></h2><div class="card"><div class="row"><button class="g" onclick="cm.setMonth(cm.getMonth()-1);render()">‹</button><b class="sp" style="text-align:center">${cm.toLocaleDateString('th-TH',{month:'long',year:'numeric'})}</b><button class="g" onclick="cm.setMonth(cm.getMonth()+1);render()">›</button></div><div class="grid">${g}</div></div>
   <div class="card"><b>แผนวันที่ ${selDate}</b>${S.subjects.length?'':'<p class="mu">ไปเพิ่มวิชาในหน้าตั้งค่าก่อนนะ</p>'}
-  ${items.map((it,i)=>`<div class="row"><select onchange="upPlan(${i},'sid',this.value)">${S.subjects.map(s=>`<option value="${s.id}" ${s.id===it.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select><input type="number" min="0" step="0.5" value="${it.hours}" style="width:70px" onchange="upPlan(${i},'hours',this.value)"> ชม.<span class="sp"></span><button class="g" onclick="openRep(${i})">🔁 ทำซ้ำ</button><button class="g" onclick="delPlan(${i})">ลบ</button></div>${rep&&rep.i===i?repPanel():''}`).join('')}
+  ${items.map((it,i)=>`<div class="row"><select onchange="upPlan(${i},'sid',this.value)">${S.subjects.map(s=>`<option value="${s.id}" ${s.id===it.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select><input type="number" min="0" step="0.5" value="${it.hours}" style="width:70px" onchange="upPlan(${i},'hours',this.value)"> ชม.<span class="sp"></span><button class="g" onclick="openRep(${i})">🔁 ทำซ้ำ</button><button class="g" onclick="delPlan(${i})">ลบ</button></div><input style="width:100%;margin:0 0 6px" placeholder="เนื้อหาที่จะอ่านวิชานี้ เช่น บทที่ 3 และโจทย์ท้ายบท" value="${esc(it.note||'')}" onchange="upPlan(${i},'note',this.value)">${rep&&rep.i===i?repPanel():''}`).join('')}
   ${S.subjects.length?'<button onclick="addPlan()">+ เพิ่มวิชา</button>':''}</div>`;
 }
 let rep=null;
@@ -185,7 +185,7 @@ function applyRep(){
   if(!rep.days.length||isNaN(end)){alert('เลือกวันและวันที่สิ้นสุดก่อน');return}
   for(let d=new Date(s.getFullYear(),s.getMonth(),s.getDate()+1);d<=end;d.setDate(d.getDate()+1)){
     if(!rep.days.includes(d.getDay()))continue;const k=ds(d),arr=S.plan[k]=S.plan[k]||[];
-    const ex=arr.find(x=>x.sid===it.sid);if(ex)ex.hours=it.hours;else arr.push({sid:it.sid,hours:it.hours});n++;
+    const ex=arr.find(x=>x.sid===it.sid);if(ex){ex.hours=it.hours;if(it.note)ex.note=it.note}else arr.push({sid:it.sid,hours:it.hours,note:it.note||''});n++;
   }
   save();log('plan_repeat',{subject:(subj(it.sid)||{}).name,days:rep.days,until:rep.until,count:n});rep=null;render();
 }
@@ -199,7 +199,7 @@ function vDay(){
   return `<h2>แผน<span>วันนี้</span> <small class="mu">${today()}</small></h2><div class="card row"><span>ตั้งเป้าเริ่มอ่านเวลา</span><input type="time" value="${d.target||''}" onchange="dd().target=this.value;save();log('set_target_time',this.value)"></div>
   ${items.length?'':'<p class="mu">วันนี้ยังไม่มีแผน ไปเพิ่มในปฏิทินได้เลย</p>'}
   ${items.map(it=>{const s=subj(it.sid);if(!s)return'';const e=d.items[it.sid]||{};const a=Math.round(actual(it.sid,today())/60);
-  return `<div class="card"><b><span class="dotc" style="background:${s.color}"></span> ${esc(s.name)}</b> <span class="mu">แผน ${it.hours} ชม.</span>
+  return `<div class="card"><b><span class="dotc" style="background:${s.color}"></span> ${esc(s.name)}</b> <span class="mu">แผน ${it.hours} ชม.</span>${it.note?`<div class="mu" style="margin-top:4px;white-space:pre-wrap">📖 ${esc(it.note)}</div>`:''}
   <div class="row"><label class="tg"><input type="checkbox" ${e.done?'checked':''} onchange="chk('${it.sid}','done',this.checked)"><i></i>อ่านสำเร็จตามแผน</label></div>
   <div class="row"><label class="tg"><input type="checkbox" ${e.goal?'checked':''} onchange="chk('${it.sid}','goal',this.checked)"><i></i>อ่านถึงเวลาเป้าหมาย</label></div>
   <div class="row">ใช้เวลาจริง <input type="number" min="0" style="width:60px" value="${Math.floor(a/60)}" onchange="man('${it.sid}',this.value,${a%60})"> ชม. <input type="number" min="0" max="59" style="width:60px" value="${a%60}" onchange="man('${it.sid}',${Math.floor(a/60)},this.value)"> นาที</div></div>`}).join('')}
@@ -214,6 +214,7 @@ function vTimer(){
   const nxt=items.find(i=>!(d[i.sid]||{}).done);
   return `<div class="clock" id="live"></div>
   <p style="text-align:center" class="mu">${nxt?'ตอนนี้ต้องอ่าน: <b style="color:var(--ac)">'+esc(subj(nxt.sid).name)+'</b>':items.length?'วันนี้อ่านครบตามแผนแล้ว 🎉':'วันนี้ยังไม่มีแผน'}</p>
+  ${nxt&&nxt.note?`<p class="mu" style="text-align:center;white-space:pre-wrap;margin:-4px 0 10px">📖 ${esc(nxt.note)}</p>`:''}
   <div class="card shine"><div style="text-align:center">${S.subjects.map(s=>`<span class="chip ${S.timer.sid===s.id?'on':''}" style="${S.timer.sid===s.id?'background:'+s.color+';border-color:'+s.color:''}" onclick="pickSubj('${s.id}')">${esc(s.name)}</span>`).join('')||'<span class="mu">เพิ่มวิชาในหน้าตั้งค่าก่อน</span>'}</div>
   <div class="big grad" id="tm"></div><div class="mu" style="text-align:center">${S.timer.run?'<span class="live"></span>กำลังจับเวลา · ':''}เวลาอ่านวันนี้ของวิชาที่เลือก (นับต่อเนื่อง ไม่มีรีเซ็ต)</div>
   <div class="row" style="justify-content:center;margin-top:12px">${S.timer.run?'<button onclick="pauseT()">⏸ พัก</button>':'<button onclick="startT()">▶ เริ่ม</button>'}</div></div>`;
